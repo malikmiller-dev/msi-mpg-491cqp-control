@@ -69,6 +69,39 @@ level settings. The fork exposes these observations read-only while the
 mapping and write semantics are tested. This does not alter the underlying
 monitor protections.
 
+## Hardware observation: 491CQP, Windows, firmware response 30
+
+A test of the development fork successfully returned the following sanitized
+command and response (report ID 0x01 omitted):
+
+```text
+GET  5800;90
+REPLY 5b00;90001
+protect_notice = 1
+```
+
+The owner's Gaming Intelligence OLED Care page showed **Usage 24 hrs** as
+the selected Protect Notice mode and a dedicated **Panel Protect** button.
+This is evidence for interpreting value 1 as the 24-hour notice mode on
+this tested firmware (reported by the CLI as 3.0). The other value mappings
+and writes remain unverified. The offline scheduler also compiled and ran
+on this Windows system; the simulated 22:15 eligible example passed.
+
+### Next hardware capture
+
+Capture only the monitor's USB controller traffic
+(VID 1462, PID 3FA4), not the keyboard, mouse, USB hub, or network traffic.
+Use [USBPcap with Wireshark](https://desowin.org/usbpcap/tour.html)
+to record a short baseline, then one intentional use of the official
+Panel Protect button when the display can be unavailable. Allow native
+maintenance to complete. Review the monitor's maintenance information
+before and after. Do not publish an unfiltered capture or serial numbers.
+
+A button being visible is not proof that a guessed USB command will start
+maintenance. Identify the outgoing request and relevant response in the
+capture before implementing an opt-in command, and independently verify
+the monitor's actual start and completion.
+
 ## Protocol evidence and limits
 
 - [MSI 491CQP product overview](https://www.msi.com/Monitor/MPG-491CQP-QD-OLED/Overview):
