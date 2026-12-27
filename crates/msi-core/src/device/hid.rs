@@ -1,8 +1,8 @@
 //! HID device wrapper
 //!
 //! This module provides low-level USB HID communication. It is intentionally
-//! unaware of the protocol or feature abstractions - it just sends and receives
-//! raw byte buffers.
+//! mostly unaware of the protocol or feature abstractions. Standard MSI short
+//! reports have a bounded response filter to reject unrelated packets.
 //!
 //! The `Report` type is generic over size since different HID devices use
 //! different report sizes.
@@ -10,7 +10,7 @@
 use super::{
     DeviceError, Info, ManufacturerName, ProductId, ProductName, Report, SerialNumber, VendorId,
 };
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// Result type for device operations
 pub type Result<T> = std::result::Result<T, DeviceError>;
@@ -150,8 +150,24 @@ impl HidDevice {
         // Write report - this will fail with HidError if device is disconnected
         self.write_report(report)?;
 
-        // Read response with custom timeout
-        self.read_response_with_timeout(timeout)
+        // Never resend a write simply because another packet arrived first.
+        let start = Instant::now();
+        loop {
+            let remaining = timeout.saturating_sub(start.elapsed());
+            if remaining.is_zero() {
+                return Err(DeviceError::Timeout(timeout));
+            }
+
+            let response: Report<N> =
+                self.read_response_with_timeout(remaining.max(Duration::from_millis(1)))?;
+            if report.report_id() == 0x01
+                && unrelated_msi_response(report.payload(), response.payload())
+            {
+                tracing::debug!("Skipping unrelated MSI short response");
+                continue;
+            }
+            return Ok(response);
+        }
     }
 
     /// Write a report to the device
@@ -239,5 +255,63 @@ impl HidDevice {
         self.device
             .read_timeout(buffer, timeout_ms)
             .map_err(DeviceError::Hid)
+    }
+}
+
+/// Return true only for recognized packets that cannot answer the pending
+/// standard MSI GET or SET. Unknown and negative responses are left to the
+/// protocol parser. An ACK has no feature ID and cannot prove which SET was
+/// acknowledged.
+fn unrelated_msi_response(command: &[u8], response: &[u8]) -> bool {
+    let get = command.starts_with(b"58");
+    let set = command.starts_with(b"5b");
+
+    if !(get || set) {
+        return false;
+    }
+    if response.starts_with(b"6b00;30") {
+        return true;
+    }
+    if get {
+        return response.starts_with(b"5600+")
+            || (response.starts_with(b"5b") && command.get(2..7) != response.get(2..7));
+    }
+    response.starts_with(b"5b")
+}
+
+#[cfg(test)]
+mod response_filter_tests {
+    use super::unrelated_msi_response;
+
+    #[test]
+    fn get_skips_poll_other_feature_and_stale_ack() {
+        let command = b"5800400\r";
+        assert!(unrelated_msi_response(command, b"6b00;30000\r"));
+        assert!(unrelated_msi_response(command, b"5b00110000\r"));
+        assert!(unrelated_msi_response(command, b"5600+\r"));
+        assert!(!unrelated_msi_response(command, b"5b00400095\r"));
+    }
+
+    #[test]
+    fn set_skips_value_replies_and_poll_but_not_ack() {
+        let command = b"5b00400095\r";
+        assert!(unrelated_msi_response(command, b"6b00;30000\r"));
+        assert!(unrelated_msi_response(command, b"5b00110000\r"));
+        assert!(unrelated_msi_response(command, b"5b00400095\r"));
+        assert!(!unrelated_msi_response(command, b"5600+\r"));
+    }
+
+    #[test]
+    fn negative_replies_are_not_hidden() {
+        for command in [b"5800400\r".as_slice(), b"5b00400095\r".as_slice()] {
+            assert!(!unrelated_msi_response(command, b"5600-\r"));
+            assert!(!unrelated_msi_response(command, b"56006\r"));
+        }
+    }
+
+    #[test]
+    fn other_report_types_are_not_reinterpreted() {
+        assert!(!unrelated_msi_response(b"6800;30\r", b"6b00;30000\r"));
+        assert!(!unrelated_msi_response(b"5800140\r", b"5b0014000\x9b\r"));
     }
 }

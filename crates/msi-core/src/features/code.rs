@@ -359,8 +359,11 @@ impl FeatureCode {
     /// Discovered in scan, returns 1 at factory reset.
     pub const UNKNOWN_B11: Self = Self::new(0xB11);
 
-    /// Alarm Clock System (0xB20)
-    pub const ALARM_CLOCK: Self = Self::new(0xB20);
+    /// Static Screen Detection (0xB20), captured GET name.
+    pub const STATIC_SCREEN_DETECTION: Self = Self::new(0xB20);
+
+    /// Legacy name for the static screen detection code.
+    pub const ALARM_CLOCK: Self = Self::STATIC_SCREEN_DETECTION;
 
     /// Alarm sub-setting (0xB21)
     /// Discovered in scan, returns 0 at factory reset.
@@ -384,8 +387,11 @@ impl FeatureCode {
     /// Multi Logo Detection Reducing Level (0xB51)
     pub const MULTI_LOGO_REDUCING_LEVEL: Self = Self::new(0xB51);
 
-    /// Logo Detection (0xB60)
-    pub const LOGO_DETECTION: Self = Self::new(0xB60);
+    /// Taskbar Detection (0xB60), captured GET name.
+    pub const TASKBAR_DETECTION_READBACK: Self = Self::new(0xB60);
+
+    /// Legacy name for the taskbar detection code.
+    pub const LOGO_DETECTION: Self = Self::TASKBAR_DETECTION_READBACK;
 
     /// Logo Detection sub-setting (0xB61)
     /// Discovered in scan, returns 0 at factory reset.
@@ -398,8 +404,11 @@ impl FeatureCode {
     /// Discovered in scan, returns 0 at factory reset.
     pub const BOUNDARY_B71: Self = Self::new(0xB71);
 
-    /// Taskbar Detection (0xB90)
-    pub const TASKBAR_DETECTION: Self = Self::new(0xB90);
+    /// Protect Notice (0xB90), identified in the MPG 491CQP GET capture.
+    pub const PROTECT_NOTICE: Self = Self::new(0xB90);
+
+    /// Legacy name for 0xB90. This is Protect Notice, not taskbar detection.
+    pub const TASKBAR_DETECTION: Self = Self::PROTECT_NOTICE;
 }
 
 // Debug, Display, From, AsRef traits are implemented in protocol/feature_code.rs

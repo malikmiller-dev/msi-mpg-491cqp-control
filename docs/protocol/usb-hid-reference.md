@@ -705,6 +705,24 @@ send_command("5b008>0000")  # Should work if setup is correct
 - Periodic polling: `6800;30\r` and `5800110\r` every ~1 second
 - Pre-command sequence: 6 GET commands before each SET
 
+### Fork: handling interleaved responses
+
+On Windows, a GET request was observed receiving a response for another
+feature or a stale successful SET acknowledgment. SET requests were observed
+receiving GET responses and the periodic `6b00;30...` status response.
+
+The development fork skips those recognized unrelated replies during normal
+GET/SET exchanges, subject to one read deadline. It sends each request once,
+preserves explicit negative replies, and leaves unknown responses to the
+parser. This is not cross-process locking. The generic `5600+` ACK does not
+contain a feature ID; GUI scalar settings therefore require matching read-back
+before indicating success. Close other monitor utilities where possible.
+
+The status format is documented as a reminder poll response on another model
+in [MonControl](https://github.com/gcnwm/moncontrol/blob/main/crates/moncontrol-protocol/src/models/mpg322ur_x24/reminder.rs).
+Neither the 491CQP reminder event mapping nor manual maintenance command has
+been hardware-verified by this fork.
+
 **Critical Discovery:**
 Report ID must be 0x01. Original tests with 0x00 failed silently due to this single-byte difference.
 

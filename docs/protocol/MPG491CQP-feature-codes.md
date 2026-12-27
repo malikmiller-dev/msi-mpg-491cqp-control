@@ -276,19 +276,19 @@ mswhql(1)mccs_ver(2.0)asset_eep(32)mpu_ver(01))
 | 0xB00 | PIXEL_SHIFT | 1 | 0-2 | 00 | Slow/Normal/Fast |
 | 0xB10 | UNKNOWN_B10 | 1 | ? | 00 | OLED protection related |
 | 0xB11 | UNKNOWN_B11 | 1 | ? | 00 | OLED protection related |
-| 0xB20 | ALARM_CLOCK | 0 | Multi-value | 00 | Timer system |
-| 0xB21 | ALARM_B21 | 0 | ? | 00 | Timer sub-setting |
-| 0xB22 | ALARM_B22 | 0 | ? | 00 | Timer sub-setting |
-| 0xB23 | ALARM_B23 | 3 | ? | 00 | Timer sub-setting |
+| 0xB20 | STATIC_SCREEN_DETECTION | 0 | ? | 00 | Captured GET name; read-only in fork |
+| 0xB21 | STATIC_SCREEN_START | 0 | ? | 00 | Captured GET name |
+| 0xB22 | STATIC_SCREEN_TIME | 0 | ? | 00 | Captured GET name |
+| 0xB23 | STATIC_SCREEN_LEVEL | 3 | ? | 00 | Captured GET name |
 | 0xB30 | UNKNOWN_B30 | 0 | ? | 00 | Unknown |
 | 0xB40 | UNKNOWN_B40 | ? | ? | 0 | **FW** - In firmware (len=1) |
 | 0xB50 | MULTI_LOGO_DETECT | 0 | 0-1 | - | Multi-logo detection (not in FW) |
 | 0xB51 | MULTI_LOGO_LEVEL | 0 | 0-1 | - | Detection intensity (not in FW) |
-| 0xB60 | LOGO_DETECTION | 0 | 0,1,1000-1002 | - | Logo burn-in protection (not in FW) |
-| 0xB61 | LOGO_B61 | 0 | ? | - | Logo sub-setting (not in FW) |
-| 0xB70 | BOUNDARY_DETECT | 0 | 0,1,1000-1002 | - | Letterbox detection (not in FW) |
+| 0xB60 | TASKBAR_DETECTION | 0 | ? | - | Captured GET name; read-only in fork |
+| 0xB61 | TASKBAR_LEVEL | 0 | ? | - | Captured GET name |
+| 0xB70 | BOUNDARY_DETECT | 0 | ? | - | Composite writes unverified; read-only in fork |
 | 0xB71 | BOUNDARY_B71 | 0 | ? | - | Boundary sub-setting (not in FW) |
-| 0xB90 | TASKBAR_DETECT | 0 | 0-1 | - | Windows taskbar protection (not in FW) |
+| 0xB90 | PROTECT_NOTICE | 0 | ? | - | Captured GET name; read-only in fork |
 
 ---
 
@@ -324,11 +324,16 @@ These work on the actual device but aren't in the firmware GET command table:
 | Code | Notes |
 |------|-------|
 | 0xB50, 0xB51 | Multi-logo detection |
-| 0xB60, 0xB61 | Logo detection |
+| 0xB60, 0xB61 | Taskbar detection and reducing level (captured GET names) |
 | 0xB70, 0xB71 | Boundary detection |
-| 0xB90 | Taskbar detection |
+| 0xB90 | Protect Notice (captured GET name) |
 
 ---
+
+The [captured GET data](../research/data/verified-features.csv) differs from
+some earlier names or inferred composite value mappings. The fork exposes the
+ambiguous OLED controls as read-only raw values until writes and mappings can
+be verified on hardware.
 
 ## Dangerous Codes - DO NOT ACCESS
 

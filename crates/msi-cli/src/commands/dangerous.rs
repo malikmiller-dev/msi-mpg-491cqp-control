@@ -9,6 +9,9 @@ use msi_core::monitor::MonitorSession;
 use serde_json::json;
 use std::time::Duration;
 
+// Known disconnect/hang and documented timeout-risk codes. Do not probe these.
+const DANGEROUS_CODES: &[u32] = &[0x40A, 0x960, 0x8B0, 0x8C0];
+
 pub fn cmd_dangerous_raw_read(
     catalog: &Catalog,
     device_index: DeviceIndex,
@@ -68,6 +71,12 @@ pub fn cmd_dangerous_raw_read(
             FeatureCode::MAX_VALUE
         )))
     })?;
+
+    if DANGEROUS_CODES.contains(&code_value) {
+        return Err(msi_core::Error::Input(msi_core::InputError::InvalidNumber(
+            format!("Refusing documented unsafe feature 0x{code_value:X}"),
+        )));
+    }
 
     if !compact {
         eprintln!("⚠️  WARNING: Reading raw feature code 0x{:X}", code_value);
@@ -163,12 +172,6 @@ fn scan_range(
     }
 
     let monitor = MonitorSession::open(catalog, device_index)?;
-
-    // Known dangerous codes to skip
-    const DANGEROUS_CODES: &[u32] = &[
-        0x40A, // Causes device to stop responding (requires monitor reboot)
-        0x960, // Causes USB disconnect
-    ];
 
     // Collect results for JSON output
     let mut json_results: Vec<serde_json::Value> = Vec::new();
@@ -279,12 +282,6 @@ fn scan_pattern(
     }
 
     let monitor = MonitorSession::open(catalog, device_index)?;
-
-    // Known dangerous codes to skip (cause device to become unresponsive)
-    const DANGEROUS_CODES: &[u32] = &[
-        0x40A, // Causes device to stop responding (requires monitor reboot)
-        0x960, // Causes USB disconnect
-    ];
 
     // Collect results for JSON output
     let mut json_results: Vec<serde_json::Value> = Vec::new();

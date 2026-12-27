@@ -7,6 +7,7 @@
 use crate::state::{IoCommand, IoResponse};
 use msi_core::catalog::Catalog;
 use msi_core::device::DeviceIndex;
+use msi_core::features::FeatureCode;
 use msi_core::features::values::AnyValue;
 use msi_core::monitor::MonitorSession;
 use std::collections::HashMap;
@@ -84,13 +85,31 @@ fn handle_set_feature(
             // This handles sub-feature value decoding automatically
             let decoded_value = match monitor.get_feature_decoded(code) {
                 Ok((decoded, _raw)) => decoded,
-                Err(_) => {
-                    // Fallback: return the value we set as a bounded integer
-                    AnyValue::Bounded(msi_core::features::values::BoundedValue::new_clamped(
-                        value, 0, 65535,
-                    ))
+                Err(e) => {
+                    let _ = resp_tx.send(IoResponse::FeatureError {
+                        name: name.clone(),
+                        message: format!("Write acknowledged but read-back failed: {e}"),
+                    });
+                    return;
                 }
             };
+
+            // These scalar features have directly comparable read-back values.
+            // Composite controls may need feature-specific verification.
+            if matches!(
+                code,
+                FeatureCode::BRIGHTNESS
+                    | FeatureCode::CONTRAST
+                    | FeatureCode::SHARPNESS
+                    | FeatureCode::PIXEL_SHIFT
+            ) && decoded_value.as_u16() != Some(value)
+            {
+                let _ = resp_tx.send(IoResponse::FeatureError {
+                    name: name.clone(),
+                    message: format!("Read-back did not confirm requested value {value}"),
+                });
+                return;
+            }
 
             let _ = resp_tx.send(IoResponse::FeatureSet {
                 name: name.clone(),
