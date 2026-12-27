@@ -1,12 +1,15 @@
 //! Main application component
 
-use crate::components::{Header, SearchBar, Sidebar, render_feature_list};
+use crate::components::{
+    Header, PanelProtect, SearchBar, Sidebar, matches_schedule_search, render_feature_list,
+};
 use crate::config;
 use crate::io_thread;
 use crate::polling::{Debouncer, apply_response, process_refresh_queue, try_dismiss_errors};
 use crate::state::{AppState, IoCommand, IoResponse};
 use dioxus::prelude::*;
 use msi_core::catalog::Catalog;
+use msi_core::features::Category;
 use std::sync::mpsc::{self, Sender};
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc as tokio_mpsc;
@@ -16,6 +19,7 @@ pub fn App() -> Element {
     let mut state = use_signal(AppState::default);
     let debouncer = use_signal(Debouncer::new);
     let mut theme = use_signal(config::ThemeConfig::load);
+    let mut panel_selected = use_signal(|| false);
 
     // Show window after first render (started hidden to prevent white flash)
     use_effect(|| {
@@ -52,6 +56,10 @@ pub fn App() -> Element {
             def.filter_features(current_state.selected_category, &current_state.search_query)
         })
         .unwrap_or_default();
+
+    let show_schedule_shortcut = matches_schedule_search(&current_state.search_query)
+        || (current_state.selected_category == Some(Category::OLED)
+            && current_state.search_query.trim().is_empty());
 
     let current_theme = theme.read();
     let primary_hue = current_theme.hue_primary;
@@ -103,24 +111,45 @@ pub fn App() -> Element {
             div { class: "main",
                 Sidebar {
                     selected_category: current_state.selected_category,
+                    panel_selected: panel_selected(),
                     on_select: move |category| {
+                        panel_selected.set(false);
                         state.write().selected_category = category;
+                    },
+                    on_panel_select: move |_| {
+                        panel_selected.set(true);
+                        state.write().search_query.clear();
                     },
                 }
 
                 div { class: "content",
-                    SearchBar {
-                        search_query: current_state.search_query.clone(),
-                        on_change: move |query| {
-                            state.write().search_query = query;
-                        },
-                        on_clear: move |_| {
-                            state.write().search_query.clear();
-                        },
-                    }
+                    if panel_selected() {
+                        PanelProtect {}
+                    } else {
+                        SearchBar {
+                            search_query: current_state.search_query.clone(),
+                            on_change: move |query| {
+                                state.write().search_query = query;
+                            },
+                            on_clear: move |_| {
+                                state.write().search_query.clear();
+                            },
+                        }
 
-                    div { class: "feature-list",
-                        {render_feature_list(&features, &current_state, state, debouncer, cmd_tx)}
+                        div { class: "feature-list",
+                            if show_schedule_shortcut {
+                                button {
+                                    class: "panel-shortcut",
+                                    onclick: move |_| {
+                                        panel_selected.set(true);
+                                        state.write().search_query.clear();
+                                    },
+                                    strong { "Panel Protect schedule" }
+                                    span { "Local schedule preferences and offline policy preview" }
+                                }
+                            }
+                            {render_feature_list(&features, &current_state, state, debouncer, cmd_tx)}
+                        }
                     }
                 }
             }

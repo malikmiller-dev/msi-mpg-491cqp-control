@@ -34,7 +34,12 @@ Control supported display, gaming, KVM, RGB, and OLED settings from the CLI or G
 
 ## Panel Protect development preview
 
-The offline policy preview requires no connected monitor. Example:
+The GUI has a dedicated **Panel Protect** sidebar page (also searchable by
+`schedule`). Set and save local scheduling preferences and simulate whether
+a refresh would be eligible. Automatic maintenance remains unavailable;
+these preferences do not change the monitor or firmware.
+
+The CLI offline policy preview requires no connected monitor. Example:
 
 ```bash
 cargo run --bin msi-cli -- panel-schedule --at 22:15 --due --idle

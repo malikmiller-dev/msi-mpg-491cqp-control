@@ -6,6 +6,7 @@ mod config;
 mod controls;
 mod icons;
 mod io_thread;
+mod panel_config;
 mod polling;
 mod rendering;
 mod state;

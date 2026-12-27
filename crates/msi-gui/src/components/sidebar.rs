@@ -10,11 +10,13 @@ use msi_core::features::Category;
 #[component]
 pub fn Sidebar(
     selected_category: Option<Category>,
+    panel_selected: bool,
     on_select: EventHandler<Option<Category>>,
+    on_panel_select: EventHandler<()>,
 ) -> Element {
     let categories = Category::all();
 
-    let all_selected = selected_category.is_none();
+    let all_selected = !panel_selected && selected_category.is_none();
 
     rsx! {
         aside {
@@ -31,9 +33,16 @@ pub fn Sidebar(
                 LayoutGrid {}
                 span { "All Features" }
             }
+            button {
+                class: if panel_selected { "selected" } else { "" },
+                aria_current: if panel_selected { "page" } else { "false" },
+                onclick: move |_| on_panel_select.call(()),
+                Sun {}
+                span { "Panel Protect" }
+            }
             for category in categories {
                 {
-                    let is_selected = selected_category == Some(*category);
+                    let is_selected = !panel_selected && selected_category == Some(*category);
                     let key = category.as_str();
                     rsx! {
                         button {

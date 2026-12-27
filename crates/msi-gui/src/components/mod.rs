@@ -8,6 +8,7 @@ mod feature_list;
 mod feature_row;
 mod header;
 mod hue_picker;
+mod panel_protect;
 mod search_bar;
 mod sidebar;
 mod sub_feature_row;
@@ -17,6 +18,7 @@ pub use feature_list::render_feature_list;
 pub use feature_row::FeatureRow;
 pub use header::Header;
 pub use hue_picker::HuePicker;
+pub use panel_protect::{PanelProtect, matches_schedule_search};
 pub use search_bar::SearchBar;
 pub use sidebar::Sidebar;
 

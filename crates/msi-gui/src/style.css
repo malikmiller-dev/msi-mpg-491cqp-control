@@ -1131,3 +1131,208 @@ body {
     outline-offset: -2px;
     z-index: 3;
 }
+
+
+/* Panel Protect: local schedule preferences and offline simulation */
+.sidebar {
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+.panel-shortcut {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    align-items: flex-start;
+    background: var(--accent-50);
+    border: 1px solid var(--accent-200);
+    border-radius: var(--radius-lg);
+    padding: var(--space-3) var(--space-4);
+    text-align: left;
+    color: var(--primary-900);
+    cursor: pointer;
+    flex-shrink: 0;
+    font: inherit;
+}
+
+.panel-shortcut:hover {
+    background: var(--accent-100);
+}
+
+.panel-shortcut span {
+    font-size: 0.8125rem;
+    color: var(--primary-700);
+}
+
+.panel-protect {
+    color: var(--primary-900);
+    gap: var(--space-4);
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.panel-heading h2 {
+    font-size: 1.35rem;
+    font-weight: 600;
+}
+
+.panel-status {
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--primary-300);
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--primary-800);
+}
+
+.panel-notice {
+    padding: var(--space-3);
+    border: 1px solid var(--primary-300);
+    border-left: 4px solid var(--warning-500);
+    border-radius: var(--radius-md);
+    background: var(--primary-50);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.panel-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    background: var(--primary-50);
+    border: 1px solid var(--primary-200);
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+    flex-shrink: 0;
+}
+
+.panel-card h3 {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.panel-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: var(--space-4);
+}
+
+.panel-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.panel-field label,
+.panel-checks label {
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.panel-field input {
+    width: 100%;
+    min-width: 0;
+    font: inherit;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--primary-300);
+    background: var(--primary-100);
+    border-radius: var(--radius-sm);
+    color: var(--primary-900);
+}
+
+.panel-preview-time {
+    max-width: 240px;
+}
+
+.panel-muted,
+.panel-invalid {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.panel-muted {
+    color: var(--primary-700);
+}
+
+.panel-invalid {
+    color: var(--error-600);
+}
+
+.panel-actions,
+.panel-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.panel-checks label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.panel-checks input {
+    accent-color: var(--accent-500);
+}
+
+.panel-actions button {
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+}
+
+.panel-primary {
+    color: var(--primary-900);
+    background: var(--accent-100);
+    border: 1px solid var(--accent-300);
+}
+
+.panel-primary:hover:not(:disabled) {
+    background: var(--accent-200);
+}
+
+.panel-secondary {
+    background: var(--primary-100);
+    color: var(--primary-900);
+    border: 1px solid var(--primary-300);
+}
+
+.panel-secondary:hover {
+    background: var(--primary-150);
+}
+
+.panel-actions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.panel-shortcut:focus-visible,
+.panel-protect button:focus-visible,
+.panel-protect input:focus-visible {
+    outline: 2px solid var(--accent-500);
+    outline-offset: 2px;
+}
+
+.panel-result {
+    background: var(--primary-100);
+    border: 1px solid var(--primary-300);
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.panel-result.eligible {
+    border-left: 4px solid var(--success-500);
+}

@@ -6,6 +6,38 @@ an automatic maintenance application**.
 
 ## Preview the policy
 
+### Desktop GUI
+
+Open **Panel Protect** in the sidebar, or search for `schedule` from the
+feature list. The OLED category also links to this page. The page is
+available even without a connected monitor.
+
+- Edit the protected start/end times, daily target and minimum remaining
+  maintenance window. The policy validates these before saving.
+- **Save schedule** stores validated local preferences in
+  `panel-schedule.json` in the same per-user configuration directory as the
+  theme. Reopen the page or app to load them again. Invalid settings cannot
+  be saved; file errors are displayed.
+- **Restore defaults** changes the draft to 06:00–22:00 protected hours,
+  22:15 target and 30-minute buffer. Save to keep the restored values.
+- The **Test scheduling policy** section evaluates the current draft using
+  the selected simulated time, maintenance due, idle and prior-attempt
+  inputs. It uses the same policy as the CLI. It does not detect real user
+  activity or read the maintenance status.
+
+There is no automatic start switch or maintenance trigger. Saving does not
+activate a background job, change the monitor's settings, or stop native
+firmware interruptions. The CLI preview still accepts its own explicit
+arguments rather than reading GUI preferences.
+
+Suggested Windows smoke test: open the sidebar page; save a changed target;
+close and reopen it; search for `schedule`; simulate 10:00 with due and idle
+checked (blocked), 22:15 with the defaults and due and idle checked
+(eligible), and 05:45 (insufficient time). Verify a target inside protected
+hours disables Save. These are offline checks only.
+
+### Command line
+
 Run these examples without a monitor connected:
 
 ```bash
@@ -136,7 +168,8 @@ The firmware can still interrupt normal use independently of host software.
   period.
 - [ ] Implement clock, time-zone and daylight-saving handling, persisted
   attempt state, wake/resume behavior, opt-in automation and logs.
-- [ ] Add GUI schedule settings and Windows background operation.
+- [x] Add GUI schedule preferences and offline policy preview.
+- [ ] Verify the GUI on Windows; implement background operation.
 - [ ] Exercise missed windows, long meetings, disconnected monitor, sleep,
   restart and the case of usage for just one hour each day.
 - [ ] Publish tested source/binary release with compatibility matrix.

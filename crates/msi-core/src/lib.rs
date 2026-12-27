@@ -37,6 +37,7 @@ pub mod error;
 pub mod features;
 pub mod logging;
 pub mod monitor;
+pub mod panel_schedule;
 pub mod protocol;
 
 // Re-export commonly used types
