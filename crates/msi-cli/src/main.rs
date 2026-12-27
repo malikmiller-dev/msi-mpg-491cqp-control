@@ -7,6 +7,7 @@ use msi_core::device::DeviceIndex;
 
 mod commands;
 mod output;
+mod panel_schedule;
 
 use commands::*;
 
@@ -75,6 +76,9 @@ enum Command {
         /// Value to set
         value: String,
     },
+
+    /// Evaluate a Panel Protect schedule offline; sends no monitor commands
+    PanelSchedule(panel_schedule::PanelScheduleArgs),
 
     /// List available features
     #[command(alias = "ls-features")]
@@ -158,6 +162,7 @@ fn main() -> Result<()> {
         Command::Info => cmd_info(&catalog, device_index, json),
         Command::Get { feature } => cmd_get(&catalog, device_index, &feature, json),
         Command::Set { feature, value } => cmd_set(&catalog, device_index, &feature, &value),
+        Command::PanelSchedule(args) => panel_schedule::preview(args, json),
         Command::Features {
             category,
             writable,

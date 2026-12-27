@@ -43,6 +43,9 @@ docs/
 - Use Report ID `0x00` (fails silently, no error returned)
 - Commit binary files (pcap captures, firmware, etc.)
 - Guess at protocol details without verification from captures
+- Replay another monitor model's Panel Protect command without target-model evidence
+- Report a generic ACK as confirmed maintenance completion
+- Publish USB logs containing personal identifiers or unfiltered captures
 - Test unknown feature codes without asking (could have side effects)
 
 ## Ask First

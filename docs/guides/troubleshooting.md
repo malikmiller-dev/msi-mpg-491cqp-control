@@ -97,3 +97,15 @@ Safety notes:
 - Scanning unknown codes can trigger disconnects (e.g., 0x96).
 - Prefer GET-only scans first; only attempt SET once you understand constraints/ranges.
 - See `docs/research/open-investigations.md` for codes still being researched.
+
+## Unexpected response or write not confirmed
+
+The Panel Protect development fork filters documented interleaved short
+reports within the existing response deadline. If a SET reports failure,
+do not repeatedly resend it: the monitor may already have applied it.
+Verify the value using an independent GET and the monitor OSD. Close other
+monitor-control utilities where possible before retesting. Four ambiguous
+OLED settings are intentionally read-only; use the monitor OSD for those
+settings.
+
+See the [Panel Protect development preview](panel-protect.md) for limits.

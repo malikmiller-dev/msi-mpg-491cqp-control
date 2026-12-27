@@ -1,22 +1,54 @@
 # MSI MPG 491CQP Monitor Control
 
-[![CI](https://github.com/hamishmorgan/msi-mpg-491cqp-control/actions/workflows/ci.yml/badge.svg)](https://github.com/hamishmorgan/msi-mpg-491cqp-control/actions/workflows/ci.yml)
+> **Public development preview: Panel Protect scheduling fork**
+>
+> This is an independent fork of
+> [Hamish Morgan's MSI MPG 491CQP Control](https://github.com/hamishmorgan/msi-mpg-491cqp-control).
+> The goal is to keep native OLED maintenance while offering fixed local-time
+> scheduling and protected working hours. The original MIT license and
+> attribution are preserved.
+>
+> **Status:** The first communication fix was observed working on a Windows
+> 491CQP (firmware reported as 3.0). The combined changes have not yet been
+> rebuilt and validated on hardware. The new scheduler is an offline preview:
+> it never starts, postpones, or disables native Panel Protect. No guarantee
+> of uninterrupted active hours is implied.
+
+[![CI](https://github.com/malikmiller-dev/msi-mpg-491cqp-control/actions/workflows/ci.yml/badge.svg)](https://github.com/malikmiller-dev/msi-mpg-491cqp-control/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Rust: 1.92+](https://img.shields.io/badge/Rust-1.92+-orange.svg)](https://www.rust-lang.org/)
 
 **Cross-platform monitor control for Linux, macOS, and Windows via USB HID protocol.**
 
-Control all aspects of your MSI MPG 491CQP monitor: display settings, gaming features, KVM switching, RGB lighting, OLED protection, and more—all from the command line or GUI.
+Control supported display, gaming, KVM, RGB, and OLED settings from the CLI or GUI. This preview restricts several ambiguous OLED controls to reads and excludes documented problematic codes from the normal catalog.
 
 ![Screenshot of the App](docs/screenshot.png)
 
 ## Features
 
-- 🖥️ **GUI Application** - Modern, responsive interface for all monitor controls
+- 🖥️ **GUI Application** - Desktop interface for supported monitor controls
 - ⌨️ **CLI Tool** - Full-featured command-line interface with JSON output
 - 🎮 **66+ Features** - Display, gaming, KVM, audio, RGB, and OLED settings
 - 🔄 **KVM Control** - Switch inputs and USB devices programmatically
 - 🌍 **Cross-platform** - Works on Linux, macOS, and Windows
+
+## Panel Protect development preview
+
+The offline policy preview requires no connected monitor. Example:
+
+```bash
+cargo run --bin msi-cli -- panel-schedule --at 22:15 --due --idle
+cargo run --bin msi-cli -- panel-schedule --at 10:00 --due --idle
+```
+
+The first example is eligible; the second is blocked by protected hours.
+Defaults are 06:00–22:00 protected hours, 22:15 scheduled time, and a
+30-minute minimum remaining maintenance window (a configurable planning
+buffer, not a verified refresh duration). The `--due` and `--idle` flags are
+simulation inputs, not live monitor or activity detection.
+
+See [Panel Protect development and testing](docs/guides/panel-protect.md)
+for the command options, evidence, limitations and release milestones.
 
 ## Quick Start
 
@@ -111,7 +143,7 @@ brew install libusb
 
 ```bash
 # Clone repository
-git clone https://github.com/hamishmorgan/msi-mpg-491cqp-control
+git clone https://github.com/malikmiller-dev/msi-mpg-491cqp-control
 cd msi-mpg-491cqp-control
 
 # Build release binaries
@@ -180,7 +212,9 @@ Examples of commonly used features (not exhaustive):
 
 ### OLED protection
 
-- **pixel_shift**, **logo_detection**, **multi_logo_detection**
+- **pixel_shift**, **multi_logo_detection**
+- Read-only observations: `protect_notice`, `static_screen_detection_raw`,
+  `taskbar_detection_raw`, `boundary_detection_raw`
 
 ### System information
 
@@ -370,7 +404,8 @@ MIT License - See [LICENSE](LICENSE) for details.
 
 ## Support
 
-- **Issues:** [GitHub Issues](https://github.com/hamishmorgan/msi-mpg-491cqp-control/issues)
+- **Development fork:** [GitHub](https://github.com/malikmiller-dev/msi-mpg-491cqp-control)
+- **Upstream project:** [GitHub](https://github.com/hamishmorgan/msi-mpg-491cqp-control)
 - **Documentation:** [docs/](docs/)
 - **Protocol Specs:** [docs/protocol/](docs/protocol/)
 

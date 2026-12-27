@@ -9,6 +9,7 @@ Welcome to the MSI MPG 491CQP monitor control documentation. This guide helps yo
 ### For Users
 
 - **[Usage](guides/usage.md)** - Build and run the CLI/GUI
+- **[Panel Protect development preview](guides/panel-protect.md)** - Offline schedule policy, safety limits and roadmap
 - **[Troubleshooting](guides/troubleshooting.md)** - Permissions, timeouts, and common gotchas
 - **[Sleep Workarounds](guides/sleep-workarounds.md)** - Solutions for waking sleeping PCs
 

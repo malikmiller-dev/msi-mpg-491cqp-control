@@ -53,3 +53,17 @@ Features and protocol details that need further research.
 - **Issue**: p140 identifier contains high byte (0x9B) that gets filtered
 - **Details**: Monitor returns `0x30 0x30 0x9B` for uart_version, but non-ASCII byte is stripped
 - **Impact**: Device identification incomplete (shows "00" instead of full 3-byte sequence)
+
+## Panel Protect scheduling
+
+- **Status:** Offline schedule policy implemented, no native activation.
+- **Observed:** `6b00;30000` status packet during Windows 491CQP exchanges.
+- **Candidate evidence:** MonControl documents related reminder framing
+  on another MSI model. Its write actions are not verified on the 491CQP.
+- **Next:** Capture supported manual refresh via MSI software, compare before
+  and after monitor OSD maintenance information, and independently verify
+  reminder behavior without altering mandatory protection.
+- **Acceptance:** No host-initiated maintenance during protected hours;
+  firmware autonomy and mandatory maintenance limits explicitly documented.
+
+See [the development guide](../guides/panel-protect.md).
